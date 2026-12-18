@@ -1,0 +1,1 @@
+{"id":"resp_01","object":"chat.completion","created":1730353210,"model":"local-model","choices":[{"finish_reason":"stop","index":0,"message":{"role":"assistant","content":"Hello"}}],"usage":{"prompt_tokens":87,"completion_tokens":27,"total_tokens":114}}

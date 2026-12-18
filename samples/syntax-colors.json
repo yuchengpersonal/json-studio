@@ -1,0 +1,17 @@
+{
+  "name": "JSON Studio",
+  "description": "键名、字符串、数字、布尔值和空值分别着色",
+  "count": 42,
+  "amount": -12345.678e+2,
+  "precise": 9007199254740993123456789,
+  "enabled": true,
+  "archived": false,
+  "empty": null,
+  "escaped": "第一行\n第二行\t引号：\"你好\"；Unicode：\u4e2d\u6587",
+  "tags": ["JSON", "JSONL", "中文😀"],
+  "nested": {
+    "source": "原始文本",
+    "result": "解析结果",
+    "values": [0, -0, 1.25, true, false, null]
+  }
+}

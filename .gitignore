@@ -1,0 +1,16 @@
+.DS_Store
+build/
+*.app/
+*.zip
+*.dmg
+*.sha256
+
+# Generated QA logs, fixtures, screenshots and local package reports
+evidence/
+*.log
+.env
+.env.*
+*.pem
+*.p8
+*.key
+*.mobileprovision
