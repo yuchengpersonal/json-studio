@@ -19,10 +19,10 @@ Apple Silicon Mac, macOS 13 or later. Build from source with Xcode Command Line 
 
 ## Install
 
-Download the macOS archive and matching SHA-256 file from [Releases](https://github.com/yuchengpersonal/json-studio/releases). For version 1.7.4, verify the downloaded archive before extraction:
+Download the macOS archive and matching SHA-256 file from [Releases](https://github.com/yuchengpersonal/json-studio/releases). For version 1.7.5, verify the downloaded archive before extraction:
 
 ```sh
-shasum -a 256 -c JSON-Studio-1.7.4.zip.sha256
+shasum -a 256 -c JSON-Studio-1.7.5.zip.sha256
 ```
 
 Extract the archive and drag `JSON Studio.app` to Applications. Save your work and quit the previous version before replacing it. If macOS blocks an unnotarized application, the safer option is to build it locally from the reviewed source rather than disabling system security.

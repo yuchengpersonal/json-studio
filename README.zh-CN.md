@@ -19,10 +19,10 @@ Apple Silicon Mac、macOS 13 或更新版本。从源码构建需要 Xcode Comma
 
 ## 安装
 
-从 [Releases](https://github.com/yuchengpersonal/json-studio/releases) 下载 macOS 压缩包及相应的 SHA-256 校验文件。以 1.7.4 为例，在解压前进行校验：
+从 [Releases](https://github.com/yuchengpersonal/json-studio/releases) 下载 macOS 压缩包及相应的 SHA-256 校验文件。以 1.7.5 为例，在解压前进行校验：
 
 ```sh
-shasum -a 256 -c JSON-Studio-1.7.4.zip.sha256
+shasum -a 256 -c JSON-Studio-1.7.5.zip.sha256
 ```
 
 解压后将 `JSON Studio.app` 拖入「应用程序」。覆盖旧版前请保存文档并退出旧应用。如果 macOS 阻止未公证的 App，建议从已审查的源码自行构建，而不是关闭系统安全防护。
