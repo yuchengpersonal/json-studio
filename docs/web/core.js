@@ -5,7 +5,7 @@
   const encoder=new TextEncoder();
   class SyntaxFailure extends Error {
     constructor(message, source, offset){super(message);this.name='SyntaxFailure';this.offset=offset;
-      const prefix=source.slice(0,offset);this.line=(prefix.match(/\n/g)||[]).length+1;this.column=offset-prefix.lastIndexOf('\n');}
+      const prefix=source.slice(0,offset);this.line=(prefix.match(/\r\n|\r|\n/g)||[]).length+1;this.column=offset-Math.max(prefix.lastIndexOf('\n'),prefix.lastIndexOf('\r'));}
   }
   function parse(source,mode='auto') {
     if(typeof source!=='string')throw new TypeError('Expected text');
@@ -31,11 +31,11 @@
     }
     const begin=source.charCodeAt(0)===0xfeff?1:0;
     function jsonl(){nodes=0;const records=[];let offset=begin;
-      while(offset<=source.length){let newline=source.indexOf('\n',offset),end=newline<0?source.length:newline;const line=source.slice(offset,end);if(line.trim()){records.push(one(offset,end));}if(newline<0)break;offset=newline+1;}
+      const breaks=/\r\n|\r|\n/g;breaks.lastIndex=begin;let boundary;while((boundary=breaks.exec(source))){if(source.slice(offset,boundary.index).trim())records.push(one(offset,boundary.index));offset=breaks.lastIndex}if(source.slice(offset).trim())records.push(one(offset,source.length));
       if(!records.length)throw new SyntaxFailure('Expected at least one JSONL record',source,begin);return {mode:'jsonl',records,nodes};}
     if(mode==='jsonl')return jsonl();
     try{const value=one(begin,source.length);return {mode:'json',records:[value],nodes}}catch(error){if(mode==='json')throw error;
-      if(source.slice(begin).trim().includes('\n')){try{const result=jsonl();if(result.records.length>=2)return result}catch(_){}}
+      if(/[\r\n]/.test(source.slice(begin).trim())){try{const result=jsonl();if(result.records.length>=2)return result}catch(_){}}
       throw error;}
   }
   function serialize(document,{pretty=true,indent=2}={}) {

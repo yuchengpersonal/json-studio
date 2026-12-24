@@ -12,3 +12,5 @@ test('depth guard',()=>{assert.equal(C.parse('['.repeat(256)+'0'+']'.repeat(256)
 test('size guard',()=>assert.throws(()=>C.parse('x'.repeat(C.MAX_INPUT+1),'json'),/20 MiB/));
 test('decoded view keeps raw string tokens',()=>{const ast=C.parse('"x\\n\\u4e2d\\/\\uD83D\\uDE42"');assert.equal(ast.records[0].value,'x\n中/🙂');assert.equal(C.serialize(ast),'"x\\n\\u4e2d\\/\\uD83D\\uDE42"')});
 test('prototype-like keys are inert',()=>{const ast=C.parse('{"__proto__":{"polluted":true},"constructor":2}');assert.equal(Object.prototype.polluted,undefined);assert.equal(C.serialize(ast,{pretty:false}),'{"__proto__":{"polluted":true},"constructor":2}')});
+
+test('JSONL accepts CR, LF and CRLF with exact error locations',()=>{for(const nl of ['\r','\n','\r\n']){const raw='\uFEFF{"n":9007199254740993}'+nl+'{"n":-0}'+nl;assert.equal(C.parse(raw).mode,'jsonl');assert.equal(C.serialize(C.parse(raw)),'{"n":9007199254740993}\n{"n":-0}');assert.throws(()=>C.parse('1'+nl+'{"a":}', 'jsonl'),e=>e.line===2&&e.column===6)}});
