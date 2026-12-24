@@ -93,6 +93,44 @@ with sync_playwright() as p:
     page.locator('#read').click()
     menu_click('fold');assert page.locator('#result .node-toggle').first.get_attribute('aria-expanded')=='false'
     menu_click('expand');assert page.locator('#result .node-toggle').first.get_attribute('aria-expanded')=='true'
+    # Closing tokens belong to the container's own depth, not its child depth.
+    # Measure rendered glyph positions (not just indentation CSS or DOM text).
+    def assert_brackets(expected=None):
+        pairs=page.locator('#result').evaluate("""root=>Array.from(root.querySelectorAll('.result-node')).flatMap(node=>{
+            const header=node.firstElementChild;
+            const toggle=header.querySelector('.node-toggle[aria-expanded="true"]');
+            if(!toggle || !header.getClientRects().length)return [];
+            const tail=Array.from(node.querySelectorAll('.node-line')).filter(row=>row.getClientRects().length).pop();
+            const first=header.querySelector('.node-content').firstElementChild;
+            const last=tail.lastElementChild;
+            const x=el=>{const r=document.createRange();r.selectNodeContents(el);return r.getClientRects()[0].x};
+            return [{start:x(first),end:x(last),opening:header.querySelector('.node-content').textContent,closing:last.textContent}];
+        })""")
+        if expected is not None:assert len(pairs)==expected,pairs
+        assert pairs
+        for pair in pairs:
+            assert pair['closing'][0]==('}' if pair['opening'].endswith('{') else ']'),pair
+            assert abs(pair['start']-pair['end'])<0.5,pair
+    fixture='{"id":"resp_01","choices":[{"message":{"role":"assistant","content":"Hello"}},[],{}],"usage":{"total_tokens":114}}'
+    page.locator('#source').fill(fixture);expect(page.locator('#valid')).to_have_text('Valid JSON')
+    for size in [{'width':2048,'height':1114},{'width':390,'height':844}]:
+        page.set_viewport_size(size)
+        for indent in ['2','4']:
+            page.locator('.command-menu summary').click();page.locator('#indent').select_option(indent);page.keyboard.press('Escape')
+            for mode in ['pretty','read']:
+                page.locator('#'+mode).click();menu_click('expand');assert_brackets(5)
+                # Collapse only the choices branch and then expand again.
+                toggle=page.locator('.node-line').filter(has_text='"choices"').locator('.node-toggle')
+                toggle.click();assert_brackets(2)
+                toggle.click();assert_brackets(5)
+                menu_click('fold');assert page.locator('#result .node-line:visible').count()==1
+                menu_click('expand');assert_brackets(5)
+    page.set_viewport_size({'width':2048,'height':1114});page.locator('#theme').select_option('dark');page.locator('#pretty').click()
+    page.locator('.command-menu summary').click();page.locator('#indent').select_option('2');page.keyboard.press('Escape')
+    page.screenshot(path=str(qa/f'{engine}-aligned-brackets.png'))
+    page.set_viewport_size({'width':1280,'height':900});page.locator('#theme').select_option('system');page.locator('#read').click()
+    page.locator('#source').fill('{"a":[1,2]}\n[{"b":true}]');expect(page.locator('#valid')).to_have_text('Valid JSONL');menu_click('expand');assert_brackets(4)
+    page.locator('#source').fill(original);expect(page.locator('#valid')).to_have_text('Valid JSON')
     # Lossless formatting and export; duplicate and precision tokens unchanged.
     exact='{"a":900719925474099312345678,"a":-0,"b":1.2300E+99,"escaped":"a\\u0062\\/","unsafe":"<img src=x onerror=alert(1)>"}'
     page.locator('#source').fill(exact);expect(page.locator('#valid')).to_have_text('Valid JSON')
@@ -169,7 +207,8 @@ with sync_playwright() as p:
     large='['+','.join(str(i) for i in range(300))+']'
     page.locator('#source').fill(large);expect(page.locator('#valid')).to_have_text('Valid JSON')
     assert page.locator('#result .load-more').count()==1
-    page.locator('#result .load-more').first.click();assert page.locator('#result').inner_text().find('239')>=0
+    assert_brackets(1)
+    page.locator('#result .load-more').first.click();assert page.locator('#result').inner_text().find('239')>=0;assert_brackets(1)
     with page.expect_download() as event:page.locator('#download').click()
     import json
     assert json.loads(Path(event.value.path()).read_text())==list(range(300))

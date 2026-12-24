@@ -44,10 +44,11 @@ function renderNode(n,prefix='',comma=false,depth=0,epoch=renderEpoch){const out
   const addPrefix=()=>{if(prefix){const key=span(prefix,'key');content.append(key,span(': '))}};
   if(structure&&n.children.length){const toggle=el('button','node-toggle');const children=el('div','node-children');outer.append(children);line.append(toggle,content);let expanded=false,loaded=0,more=null;
     const drawHeader=()=>{content.replaceChildren();addPrefix();content.append(span(opening));if(!expanded)content.append(span(` … ${n.children.length} ${t('item')} `,'preview'),span(closing),span(comma?',':''));toggle.textContent=expanded?'▾':'▸';toggle.setAttribute('aria-expanded',String(expanded));toggle.setAttribute('aria-label',expanded?(lang==='zh'?'折叠结构':'Collapse structure'):(lang==='zh'?'展开结构':'Expand structure'));};
-    const tail=el('div','node-line');tail.append(el('span','node-spacer'),span(closing+(comma?',':'')));
-    function appendBatch(manual=false){if(epoch!==renderEpoch)return;if(more){more.remove();more=null}tail.remove();const end=Math.min(n.children.length,loaded+120);while(loaded<end&&(manual||renderBudget>0)){const item=n.children[loaded],index=loaded++;children.append(renderNode(object?item.value:item,object?item.key.raw:'',index<n.children.length-1,depth+1,epoch));}
-      if(loaded<n.children.length){more=el('button','load-more',`${t('loadMore')} (${n.children.length-loaded})`);more.addEventListener('click',()=>appendBatch(true));children.append(more)}children.append(tail);}
-    function setExpanded(on,manual=false){expanded=on;children.hidden=!on;if(on&&loaded===0)appendBatch(manual);drawHeader()}
+    // The closing line has the same depth as its header, never the child container.
+    const tail=el('div','node-line');tail.append(el('span','node-spacer'),span(closing+(comma?',':''),'node-content'));outer.append(tail);
+    function appendBatch(manual=false){if(epoch!==renderEpoch)return;if(more){more.remove();more=null}const end=Math.min(n.children.length,loaded+120);while(loaded<end&&(manual||renderBudget>0)){const item=n.children[loaded],index=loaded++;children.append(renderNode(object?item.value:item,object?item.key.raw:'',index<n.children.length-1,depth+1,epoch));}
+      if(loaded<n.children.length){more=el('button','load-more',`${t('loadMore')} (${n.children.length-loaded})`);more.addEventListener('click',()=>appendBatch(true));children.append(more)}}
+    function setExpanded(on,manual=false){expanded=on;children.hidden=tail.hidden=!on;if(on&&loaded===0)appendBatch(manual);drawHeader()}
     toggle.addEventListener('click',()=>setExpanded(!expanded,true));const initialize=foldMode!=='collapsed'&&renderBudget>0&&(foldMode==='expanded'||depth<(analysis.nodes>5000?2:4));setExpanded(initialize);return outer;}
   line.append(el('span','node-spacer'),content);addPrefix();
   if(structure){content.append(span(opening+closing));if(comma)content.append(span(','));return outer}
