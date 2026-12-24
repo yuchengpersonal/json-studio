@@ -1,0 +1,14 @@
+'use strict';
+const {test}=require('node:test'),assert=require('node:assert/strict'),C=require('./core.js');
+const compact=(source,mode='auto')=>C.serialize(C.parse(source,mode),{pretty:false});
+test('lossless tokens and duplicate ordered keys',()=>{const text=' { "z" : 900719925474099312345678, "a": -0, "z": 1.2300E+99, "esc": "a\\u0062\\/\\n\\\\\\\"", "2":0,"1": true } ';const ast=C.parse(text);assert.equal(ast.mode,'json');assert.deepEqual(ast.records[0].children.map(x=>x.key.value),['z','a','z','esc','2','1']);assert.equal(compact(text),'{"z":900719925474099312345678,"a":-0,"z":1.2300E+99,"esc":"a\\u0062\\/\\n\\\\\\\"","2":0,"1":true}');assert.equal(compact(C.serialize(ast,{pretty:true,indent:4})),compact(text));});
+test('every primitive, empty container and root',()=>{for(const x of ['[]','{}','null','false','true','-2','0','3.5','-1e-99','"🙂 안녕 中文"'])assert.equal(compact(x),x)});
+test('BOM, CRLF, tabs',()=>assert.equal(compact('\uFEFF \r\n [1,\t2] \r\n'),'[1,2]'));
+test('JSONL auto, explicit and exact records',()=>{const raw='\r\n { "a": 1e+5, "a":-0 }\r\n\t\r\n"中文\\nfoo"\r\n[9, 8]\r\n';const ast=C.parse(raw);assert.equal(ast.mode,'jsonl');assert.equal(ast.records.length,3);assert.equal(C.serialize(ast),'{"a":1e+5,"a":-0}\n"中文\\nfoo"\n[9,8]');assert.equal(C.parse('1','jsonl').mode,'jsonl');assert.throws(()=>C.parse(raw,'json'),C.SyntaxFailure);});
+test('single pretty multiline JSON is JSON, not JSONL',()=>assert.equal(C.parse('\n{\n "a": 1,\n "b": 2\n}\n').mode,'json'));
+test('exact diagnostic line & offset',()=>{try{C.parse('{\n  "x": [1,]\n}','json');assert.fail()}catch(e){assert.equal(e.name,'SyntaxFailure');assert.equal(e.line,2);assert.equal(e.column,11);assert.equal(e.offset,12)}try{C.parse('1\n{"a":}', 'jsonl');assert.fail()}catch(e){assert.equal(e.line,2);assert.equal(e.column,6)}});
+test('invalid strict grammar',()=>{for(const x of ['',' ','NaN','Infinity','01','-01','1.','1e','1e+','+1','[1,]','{"a":1,}','{a:1}',"{'a':1}",'//comment\n1','[','{','[1','{"a":','"abc','"a\\x"','"\\u12g4"','"\\u12"','"a\nb"','truefalse','[1 2]','{"key" 3}','1 2','\u00a01'])assert.throws(()=>C.parse(x,'json'),C.SyntaxFailure,x);});
+test('depth guard',()=>{assert.equal(C.parse('['.repeat(256)+'0'+']'.repeat(256)).mode,'json');assert.throws(()=>C.parse('['.repeat(257)+'0'+']'.repeat(257),'json'),/Nesting exceeds/)});
+test('size guard',()=>assert.throws(()=>C.parse('x'.repeat(C.MAX_INPUT+1),'json'),/20 MiB/));
+test('decoded view keeps raw string tokens',()=>{const ast=C.parse('"x\\n\\u4e2d\\/\\uD83D\\uDE42"');assert.equal(ast.records[0].value,'x\n中/🙂');assert.equal(C.serialize(ast),'"x\\n\\u4e2d\\/\\uD83D\\uDE42"')});
+test('prototype-like keys are inert',()=>{const ast=C.parse('{"__proto__":{"polluted":true},"constructor":2}');assert.equal(Object.prototype.polluted,undefined);assert.equal(C.serialize(ast,{pretty:false}),'{"__proto__":{"polluted":true},"constructor":2}')});

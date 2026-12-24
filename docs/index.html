@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; font-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; frame-src 'none'">
+<title>JSON Studio Web · Local JSON / JSONL workspace</title>
+<link rel="stylesheet" href="web/style.css"><link rel="icon" type="image/svg+xml" href="web/icon.svg">
+<script defer src="web/core.js"></script><script defer src="web/app.js"></script>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="./" aria-label="JSON Studio Web"><img src="web/icon.svg" alt=""><span>JSON Studio <small>WEB</small></span></a>
+  <div class="top-actions"><span class="privacy" data-i18n="privacy"><i></i> Local only</span><button id="theme" class="icon-button" aria-label="Theme" title="Theme">◐</button><button id="lang" class="icon-button" aria-label="切换语言">中文</button><a class="repo" href="https://github.com/yuchengpersonal/json-studio" rel="noopener noreferrer" target="_blank">GitHub ↗</a></div>
+</header>
+<main>
+<section class="intro"><div><div class="eyebrow" data-i18n="eyebrow">OFFLINE WORKSPACE</div><h1 data-i18n="headline">Make sense of JSON.</h1><p data-i18n="subtitle">Format, inspect and edit JSON or JSONL. Your documents never leave this browser.</p></div><a class="native" href="https://github.com/yuchengpersonal/json-studio/releases/latest" target="_blank" rel="noopener noreferrer" data-i18n="native">Get macOS app ↗</a></section>
+<div class="workbench">
+<div class="tabbar" role="tablist" aria-label="Documents"><div id="tabs" class="tabs"></div><button id="new" class="small icon-button" title="New document" aria-label="New document">＋</button></div>
+<div class="toolbar"><div class="tool-group"><button id="open" class="primary" data-i18n="open">Open file</button><input id="file" type="file" accept=".json,.jsonl,.ndjson,.txt,application/json,text/plain" multiple hidden><button id="example" data-i18n="example">Example</button><button id="format" data-i18n="format">Format</button><button id="minify" data-i18n="minify">Minify</button><button id="clear" data-i18n="clear">Clear</button></div><div class="tool-group"><label class="mode-label" for="mode" data-i18n="mode">Mode</label><select id="mode" aria-label="Parse mode"><option value="auto">Auto</option><option>JSON</option><option>JSONL</option></select><select id="indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option></select><button id="download" data-i18n="download">Export ↓</button></div></div>
+<div class="workspace" id="workspace"><section class="pane source-pane"><header><span><span class="dot source-dot"></span><strong data-i18n="source">Source</strong><span class="pane-badge" data-i18n="editable">Editable</span></span><div><button class="text-button" id="paste" data-i18n="paste">Paste</button><button class="text-button" id="save" data-i18n="save">Save source</button></div></header><div class="source-area"><textarea id="source" aria-label="JSON source" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Paste JSON or drop a file…"></textarea><div id="drop" hidden data-i18n="drop">Drop JSON / JSONL here</div></div><footer><span id="source-info"></span><span data-i18n="local">On this device</span></footer></section>
+<section class="pane result-pane"><header><span><span class="dot result-dot"></span><strong data-i18n="output">Result</strong><span id="valid" class="pane-badge"></span></span><div><button class="text-button" id="copy" data-i18n="copy">Copy</button></div></header><div class="result-tools"><div class="segmented" role="group" aria-label="View"><button id="pretty" aria-pressed="true" data-i18n="json">JSON</button><button id="read" aria-pressed="false" data-i18n="read">Read</button></div><button class="text-button" id="fold" data-i18n="fold">Collapse all</button><button class="text-button" id="expand" data-i18n="expand">Expand all</button></div><div id="result" class="result" tabindex="0" aria-live="polite"></div><footer><span id="result-info"></span><span data-i18n="lossless">Lossless syntax tree</span></footer></section></div>
+<div class="searchbar"><label for="search" data-i18n="find">Find</label><input id="search" type="search" placeholder="Find in source…"><button id="previous" aria-label="Previous match">↑</button><button id="next" aria-label="Next match">↓</button><span id="matches"></span><button id="locate" hidden data-i18n="locate">Go to error</button><span class="status" id="status" role="status"></span></div>
+</div>
+<footer class="page-footer"><span><span class="dot green"></span><span data-i18n="foot">No backend. No account. No uploads.</span></span><span><span data-i18n="limits">JSON / JSONL · up to 20 MiB</span> · MIT</span></footer>
+</main></body></html>

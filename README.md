@@ -6,6 +6,8 @@ A native macOS JSON and JSONL workbench built with Swift and AppKit. Read, inspe
 
 ![JSON Studio reads a synthetic multiline JSON example side by side](docs/images/reading-mode.png)
 
+**Use directly in the browser:** [JSON Studio Web](https://yuchengpersonal.github.io/json-studio/) — a static local-only JSON / JSONL editor, formatter and reader. No backend or account is required. The browser edition keeps documents in memory, supports local file import and download, and does not change the native macOS app.
+
 ## Features
 
 - Live, synchronized source and formatted-result panes; lossless JSON/JSONL parsing preserves key order, duplicate keys, exact numeric spellings, and escapes.
