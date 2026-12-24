@@ -6,7 +6,7 @@
 
 ![JSON Studio 双栏阅读虚构的多行 JSON 示例](docs/images/reading-mode.png)
 
-**直接在浏览器使用：** [JSON Studio Web](https://yuchengpersonal.github.io/json-studio/) — 纯前端本地 JSON / JSONL 编辑、格式化和阅读工具，无需后台或登录。网页仅在内存中处理文档，支持本地文件导入与下载，不影响原生 macOS 应用。
+**直接在浏览器使用：** [JSON Studio Web](https://yuchengpersonal.github.io/json-studio/) — 纯前端本地 JSON / JSONL 编辑、格式化和阅读工具，无需后台或登录。网页仅在内存中处理文档，支持本地文件导入与下载，不影响原生 macOS 应用。 支持时使用系统只读选择器；兼容选择器的“上传”提示仅表示本地读取授权。
 
 ## 功能
 

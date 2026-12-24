@@ -205,6 +205,41 @@ with sync_playwright() as p:
     # Real reload: file names and source are not persisted, preferences survive.
     page.on('dialog',lambda dialog:dialog.accept());page.reload();expect(page.locator('#source')).to_have_value('');expect(page.locator('#result')).to_have_text('');expect(page.locator('#searchbar')).to_be_hidden();assert page.locator('.tab-name').count()==1;page.screenshot(path=str(qa/f'{engine}-empty-mobile.png'),full_page=True)
     page.set_viewport_size({'width':2048,'height':1114});page.mouse.move(300,300);page.screenshot(path=str(qa/f'{engine}-zh-dark-2048.png'))
-    assert not errors,errors;ctx.close();browser.close()
+    assert not errors,errors;ctx.close()
+    # Native-handle integration: browser UI itself cannot be automated in a
+    # headless process. Supply File handles through the real picker entry point.
+    picker=browser.new_context(viewport={'width':1280,'height':900},locale='en-US')
+    picker.add_init_script('''window.pickerCalls=[];window.pickerResult="success";
+      Object.defineProperty(window,"showOpenFilePicker",{configurable:true,value:async options=>{
+        pickerCalls.push(options);
+        if(pickerResult==="cancel")throw new DOMException("Canceled","AbortError");
+        if(pickerResult==="denied")throw new DOMException("Denied","NotAllowedError");
+        return [{getFile:async()=>new File(['{"native":true,"n":900719925474099312345}'],'native.json',{type:'application/json'})},
+                {getFile:async()=>new File(['{"second":true}'],'second.json',{type:'application/json'})}];
+      }});''')
+    picker.route('**/*',lambda route:route.continue_() if route.request.url.startswith(url) and route.request.method=='GET' else route.abort())
+    pg=picker.new_page();picker_errors=[];picker_requests=[];pg.on('pageerror',lambda e:picker_errors.append(str(e)));pg.on('request',lambda r:picker_requests.append(r.url))
+    pg.goto(url,wait_until='networkidle');initial_picker_requests=len(picker_requests)
+    pg.locator('#open').click();expect(pg.locator('#source')).to_have_value('{"second":true}');assert pg.locator('.tab-name').count()==2
+    options=pg.evaluate('pickerCalls[0]');assert options['multiple'] is True and 'mode' not in options
+    pg.evaluate("pickerResult='cancel'");pg.locator('#open').click();expect(pg.locator('#open')).to_be_enabled();assert pg.locator('.tab-name').count()==2
+    pg.evaluate("pickerResult='denied'");pg.locator('#open').click();expect(pg.locator('#status')).to_contain_text('System picker unavailable');assert pg.locator('.tab-name').count()==2
+    # Explicit fallback is reachable without adding a permanent toolbar item.
+    pg.locator('.command-menu summary').click();expect(pg.locator('#open-compat')).to_be_visible()
+    with pg.expect_file_chooser() as chooser:pg.locator('#open-compat').click()
+    expect(pg.locator('#status')).to_contain_text('Local only')
+    chooser.value.set_files({'name':'compat.json','mimeType':'application/json','buffer':b'{"compatible":true}'})
+    expect(pg.locator('#source')).to_have_value('{"compatible":true}');assert len(picker_requests)==initial_picker_requests and not picker_errors
+    picker.close()
+    # Unsupported browsers take the old picker in one click (no new modal).
+    compat=browser.new_context(locale='en-US')
+    compat.add_init_script('Object.defineProperty(window,"showOpenFilePicker",{configurable:true,value:undefined})')
+    pg=compat.new_page();pg.goto(url)
+    with pg.expect_file_chooser() as chooser:pg.locator('#open').click()
+    expect(pg.locator('#status')).to_contain_text('Local only')
+    chooser.value.set_files({'name':'fallback.json','mimeType':'application/json','buffer':b'{"fallback":true}'})
+    expect(pg.locator('#valid')).to_have_text('Valid JSON');expect(pg.locator('#source')).to_have_value('{"fallback":true}')
+    pg.locator('.command-menu summary').click();expect(pg.locator('#open-compat')).to_be_hidden()
+    compat.close();browser.close();print(f'{engine}: native read-only file handles, cancel/denial, and actual compatibility selection PASS',flush=True)
 if server:server.shutdown()
 print(f'{engine}: desktop/mobile static path, lossless editing, read/fold, search/error navigation, file import, exports, memory privacy and no network requests passed')
