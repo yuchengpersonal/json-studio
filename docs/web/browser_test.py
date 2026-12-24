@@ -28,7 +28,7 @@ with sync_playwright() as p:
     page.on('pageerror',lambda e:errors.append(str(e)))
     page.on('request',lambda r:requests.append(r.url))
     ctx.route('**/*',lambda route:route.continue_() if route.request.url.startswith(url) else route.abort())
-    page.goto(url);expect(page.locator('#valid')).to_have_text('Valid JSON')
+    page.goto(url);expect(page.locator('#source')).to_have_value('');expect(page.locator('#result')).to_have_text('');expect(page.locator('#searchbar')).to_be_hidden();expect(page.locator('.result-actions')).to_be_hidden();assert page.locator('.intro').count()==0;assert page.evaluate('document.documentElement.scrollHeight <= innerHeight + 1');page.screenshot(path=str(qa/f'{engine}-empty-desktop.png'));page.locator('#example').click();expect(page.locator('#valid')).to_have_text('Valid JSON');expect(page.locator('.result-actions')).to_be_visible();assert page.locator('.tab-name').count()==1
     assert page.locator('#result').inner_text().count('"label"')==2
     assert '900719925474099312345' in page.locator('#result').inner_text()
     page.screenshot(path=str(qa/f'{engine}-desktop.png'))
@@ -50,8 +50,8 @@ with sync_playwright() as p:
     if engine=='chromium':
         page.locator('#copy').click();expect(page.locator('#status')).to_have_text('Copied full result');assert '900719925474099312345678' in page.evaluate('navigator.clipboard.readText()')
     # Find and syntax error location.
-    page.locator('#search').fill('"a"');page.locator('#previous').click();assert page.locator('#source').evaluate('(e)=>e.selectionStart')==exact.find('"a"',4)
-    page.locator('#next').click();assert page.locator('#source').evaluate('(e)=>e.selectionStart')==1
+    page.locator('#find-toggle').click();expect(page.locator('#searchbar')).to_be_visible();page.locator('#search').fill('"a"');page.locator('#previous').click();assert page.locator('#source').evaluate('(e)=>e.selectionStart')==exact.find('"a"',4)
+    page.locator('#next').click();assert page.locator('#source').evaluate('(e)=>e.selectionStart')==1;page.locator('#find-close').click();expect(page.locator('#searchbar')).to_be_hidden()
     page.locator('#source').fill('{\n  "x": [1,]\n}');expect(page.locator('#valid')).to_have_text('Invalid');page.locator('#locate').click();assert page.locator('#source').evaluate('(e)=>e.selectionStart')==12;assert not page.locator('#format').is_enabled()
     # File import is local with a separate tab; JSONL exports one record per line.
     linefile=qa/'synthetic-private-name.jsonl';linefile.write_text('{"a":1e+5,"a":-0}\n{"b":"你好"}\n')
@@ -72,7 +72,7 @@ with sync_playwright() as p:
     import json
     assert json.loads(Path(event.value.path()).read_text())==list(range(300))
     page.locator('#source').fill('{"content":"IN_MEMORY_ONLY_MARKER"}');expect(page.locator('#valid')).to_have_text('Valid JSON')
-    page.locator('#theme').click();page.locator('#lang').click();expect(page.locator('h1')).to_have_text('让 JSON 更清晰。');assert page.locator('#source').input_value()=='{"content":"IN_MEMORY_ONLY_MARKER"}'
+    page.locator('#theme').click();page.locator('#lang').click();expect(page.locator('.source-pane .pane-header strong')).to_have_text('原文');assert page.locator('#source').input_value()=='{"content":"IN_MEMORY_ONLY_MARKER"}'
     storage=page.evaluate('Object.fromEntries(Object.entries(localStorage))');assert set(storage)<= {'jsonstudio-web-lang','jsonstudio-web-theme'};assert 'IN_MEMORY_ONLY_MARKER' not in str(storage) and 'synthetic-private-name' not in str(storage)
     assert page.evaluate('sessionStorage.length')==0
     assert len(requests)==initial,requests
@@ -81,6 +81,6 @@ with sync_playwright() as p:
     page.set_viewport_size({'width':390,'height':844});page.screenshot(path=str(qa/f'{engine}-mobile.png'),full_page=True)
     assert page.evaluate('document.documentElement.scrollWidth<=innerWidth')
     # Real reload: file names and source are not persisted, preferences survive.
-    page.on('dialog',lambda dialog:dialog.accept());page.reload();expect(page.locator('#valid')).to_have_text('有效 JSON');assert 'IN_MEMORY_ONLY_MARKER' not in page.locator('#source').input_value();assert page.locator('.tab-name').count()==1
+    page.on('dialog',lambda dialog:dialog.accept());page.reload();expect(page.locator('#source')).to_have_value('');expect(page.locator('#result')).to_have_text('');expect(page.locator('#searchbar')).to_be_hidden();assert page.locator('.tab-name').count()==1;page.screenshot(path=str(qa/f'{engine}-empty-mobile.png'),full_page=True)
     assert not errors,errors;ctx.close();browser.close()
 server.shutdown();print(f'{engine}: desktop/mobile static path, lossless editing, read/fold, search/error navigation, file import, exports, memory privacy and no network requests passed')
