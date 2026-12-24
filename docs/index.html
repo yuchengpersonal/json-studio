@@ -8,24 +8,29 @@
 <script defer src="web/core.js"></script><script defer src="web/app.js"></script>
 </head>
 <body>
-<header class="top">
-  <h1 class="brand"><img src="web/icon.svg" alt="">JSON Studio</h1>
-  <div class="top-actions"><button id="theme" class="icon-button" aria-label="Theme" title="Theme">◐</button><button id="lang" class="icon-button" aria-label="切换语言">中文</button></div>
-</header>
 <main class="workbench">
-  <div class="tabbar" role="tablist" aria-label="Documents"><div id="tabs" class="tabs"></div><button id="new" class="icon-button small" title="New document" aria-label="New document">＋</button></div>
-  <div class="toolbar">
-    <div class="tool-group"><button id="open" class="primary" data-i18n="open">Open file</button><input id="file" type="file" accept=".json,.jsonl,.ndjson,.txt,application/json,text/plain" multiple hidden><span class="divider" aria-hidden="true"></span><button id="format" data-i18n="format">Format</button><button id="minify" data-i18n="minify">Minify</button><button id="clear" data-i18n="clear">Clear</button><button id="example" class="secondary" data-i18n="example">Example</button></div>
-    <div class="tool-group"><select id="mode" aria-label="Parse mode"><option value="auto">Auto</option><option>JSON</option><option>JSONL</option></select><select id="indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option></select><button id="download" data-i18n="download">Export ↓</button></div>
+  <div class="tabbar"><div id="tabs" class="tabs" role="tablist" aria-label="Documents"></div>
+    <button id="new" class="icon-button" title="New document" aria-label="New document">＋</button>
+    <details class="command-menu"><summary aria-label="Commands" title="Commands">⌄</summary>
+      <div class="menu-panel">
+        <button id="save" data-i18n="save">Save source</button><button id="find-toggle" data-i18n="find" aria-expanded="false" aria-controls="searchbar">Find</button>
+        <button id="format" data-i18n="format">Format</button><button id="minify" data-i18n="minify">Minify</button><button id="clear" data-i18n="clear">Clear</button>
+        <hr><button id="fold" data-i18n="fold">Collapse all</button><button id="expand" data-i18n="expand">Expand all</button>
+        <label><span data-i18n="indentation">Indentation</span><select id="indent" aria-label="Indentation"><option value="2">2 spaces</option><option value="4">4 spaces</option></select></label>
+        <hr><button id="example" data-i18n="example">Example</button><button id="lang" aria-label="切换语言">中文</button>
+      </div>
+    </details>
+    <input id="file" type="file" accept=".json,.jsonl,.ndjson,.txt,application/json,text/plain" multiple hidden>
   </div>
   <div class="workspace" id="workspace">
-    <section class="pane source-pane"><header class="pane-header"><strong data-i18n="source">Source</strong><div class="pane-actions"><button class="text-button" id="find-toggle" data-i18n="find" aria-expanded="false" aria-controls="searchbar">Find</button><button class="text-button" id="paste" data-i18n="paste">Paste</button><button class="text-button" id="save" data-i18n="save">Save source</button></div></header>
+    <section class="pane source-pane"><header class="pane-header"><strong data-i18n="source">Original text</strong><div class="pane-actions"><button class="text-button" id="paste" data-i18n="paste">Paste</button><button class="text-button" id="open" data-i18n="open">Open file</button></div></header>
       <div id="searchbar" class="searchbar" hidden><label for="search" class="sr-only" data-i18n="find">Find</label><input id="search" type="search" placeholder="Find in source…"><button id="previous" aria-label="Previous match">↑</button><button id="next" aria-label="Next match">↓</button><span id="matches"></span><button id="find-close" aria-label="Close search" title="Close search">×</button></div>
-      <div class="source-area"><textarea id="source" aria-label="JSON source" spellcheck="false" autocapitalize="off" autocomplete="off" placeholder="Type or paste JSON…"></textarea><div id="drop" hidden data-i18n="drop">Drop JSON / JSONL here</div></div><footer><span id="source-info"></span></footer>
+      <div class="source-area"><div id="source-gutter" class="source-gutter" aria-hidden="true"><pre>1</pre></div><textarea id="source" aria-label="JSON source" spellcheck="false" autocapitalize="off" autocomplete="off" wrap="off" placeholder="Paste JSON / JSONL, or drop a file"></textarea><div id="drop" hidden data-i18n="drop">Drop JSON / JSONL here</div></div>
     </section>
-    <section class="pane result-pane"><header class="pane-header result-header"><span class="result-title"><strong data-i18n="output">Result</strong><span id="valid" class="pane-badge" hidden></span></span><div class="pane-actions result-actions"><div class="segmented" role="group" aria-label="View"><button id="pretty" aria-pressed="true" data-i18n="json">JSON</button><button id="read" aria-pressed="false" data-i18n="read">Read</button></div><button class="text-button" id="fold" data-i18n="fold">Collapse all</button><button class="text-button" id="expand" data-i18n="expand">Expand all</button><button class="text-button" id="copy" data-i18n="copy">Copy</button><button id="locate" class="text-button" hidden data-i18n="locate">Go to error</button></div></header>
-      <div id="result" class="result" tabindex="0" aria-live="polite"></div><footer><span id="result-info"></span><span class="status" id="status" role="status"></span></footer>
+    <section class="pane result-pane"><header class="pane-header result-header"><div class="segmented" role="group" aria-label="View"><button id="read" aria-pressed="true" data-i18n="read">Read</button><button id="pretty" aria-pressed="false" data-i18n="json">JSON</button></div><div class="pane-actions result-actions"><button class="text-button" id="copy" data-i18n="copy">Copy JSON</button><button class="text-button" id="download" data-i18n="download">Export</button></div></header>
+      <div id="result" class="result" tabindex="0" aria-live="polite"></div>
     </section>
   </div>
+  <footer class="statusbar"><div class="status-left"><span id="valid" class="pane-badge" hidden></span><span class="status" id="status" role="status"></span><button id="locate" class="text-button" hidden data-i18n="locate">Go to error</button></div><div class="status-right"><select id="mode" aria-label="Parse mode"><option value="auto">Auto</option><option>JSON</option><option>JSONL</option></select><span id="source-info">UTF-8</span><span id="cursor-info">1:1</span><select id="theme" aria-label="Theme"><option value="system">System</option><option value="light">Light</option><option value="dark">Dark</option></select><span id="result-info" hidden></span></div></footer>
 </main>
 </body></html>
