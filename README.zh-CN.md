@@ -4,11 +4,13 @@
 
 使用 Swift 和 AppKit 实现的 macOS 原生 JSON / JSONL 工作台。双栏阅读、检查和编辑结构化数据，所有处理均在本机完成。应用界面目前为简体中文。
 
+![JSON Studio 双栏阅读虚构的多行 JSON 示例](docs/images/reading-mode.png)
+
 ## 功能
 
 - 原文与格式化结果双栏实时同步。保留键序、重复键、数字原始写法与字符串转义。
 - 只读阅读模式显示解码后的 Unicode、多行字符串，不修改原始 JSON。可折叠单独的长字符串与嵌套结构，复制时保留完整内容。
-- 多标签工作区、未保存标记、草稿恢复和最多 100 条本地导入历史；支持横向滚动标签。
+- 多标签工作区、未保存标记、草稿恢复和最多 100 条本地导入历史；标签溢出时可横向滚动。
 - 原生查找与替换、格式化、压缩、错误定位、撤销与重做、明暗主题、字号和换行设置。
 - 支持大文档渲染、可取消解析；保存保留原文字符，导出保留完整数据。
 - 无需网络服务、云同步、遥测或其他运行时。恢复副本与历史保存在 `~/Library/Application Support/JSON Studio/`。
@@ -19,10 +21,10 @@ Apple Silicon Mac、macOS 13 或更新版本。从源码构建需要 Xcode Comma
 
 ## 安装
 
-从 [Releases](https://github.com/yuchengpersonal/json-studio/releases) 下载 macOS 压缩包及相应的 SHA-256 校验文件。以 1.7.5 为例，在解压前进行校验：
+从 [Releases](https://github.com/yuchengpersonal/json-studio/releases) 下载 macOS 压缩包及相应的 SHA-256 校验文件。以 1.7.6 为例，在解压前进行校验：
 
 ```sh
-shasum -a 256 -c JSON-Studio-1.7.5.zip.sha256
+shasum -a 256 -c JSON-Studio-1.7.6.zip.sha256
 ```
 
 解压后将 `JSON Studio.app` 拖入「应用程序」。覆盖旧版前请保存文档并退出旧应用。如果 macOS 阻止未公证的 App，建议从已审查的源码自行构建，而不是关闭系统安全防护。

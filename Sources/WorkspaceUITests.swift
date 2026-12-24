@@ -183,6 +183,72 @@ extension AppDelegate {
             }
         }
 
+        stages.append { next in
+            self.window.setContentSize(NSSize(width: 820, height: 460))
+            self.fitWindowToScreen()
+            while self.tabs.count < 8 { self.newDocument(nil) }
+            self.tabBar.layoutSubtreeIfNeeded()
+            self.refreshTabs(revealActive: true)
+            wait("overflow tab layout", until: {
+                guard let scroll = self.tabBar.subviews.compactMap({ $0 as? NSScrollView }).first,
+                      let bar = self.tabBar.subviews.compactMap({ $0 as? TabScrollbar }).first,
+                      let row = scroll.documentView?.subviews.compactMap({ $0 as? NSStackView }).first else { return false }
+                return scroll.contentSize.height >= 38.5 && !bar.isHidden && bar.knobRect.width > 0 && row.frame.height == 29
+            }) {
+                guard let scroll = self.tabBar.subviews.compactMap({ $0 as? NSScrollView }).first,
+                      let bar = self.tabBar.subviews.compactMap({ $0 as? TabScrollbar }).first,
+                      let track = scroll.documentView,
+                      let row = track.subviews.compactMap({ $0 as? NSStackView }).first,
+                      let last = row.arrangedSubviews.last else {
+                    check(false, "overflow tab strip exposes its scrollbar")
+                    finish()
+                    return
+                }
+                let visible = scroll.documentVisibleRect
+                let lastInTrack = last.convert(last.bounds, to: track)
+                check(visible.height >= row.frame.height && row.frame.minY >= visible.minY && row.frame.maxY <= visible.maxY,
+                      "overflow keeps the full tab height visible without clipping")
+                let rowInBar = row.convert(row.bounds, to: self.tabBar)
+                let barInBar = bar.convert(bar.bounds, to: self.tabBar)
+                check(barInBar.maxY <= rowInBar.minY + 0.5, "tab scrollbar stays below the tab row")
+                check(visible.contains(lastInTrack), "selecting the last tab reveals it at the end of the strip")
+
+                let clip = scroll.contentView
+                clip.scroll(to: NSPoint(x: 0, y: clip.bounds.origin.y))
+                scroll.reflectScrolledClipView(clip)
+                bar.sync()
+                check(bar.knobRect.minX <= 1, "tab scrollbar knob follows the start offset")
+
+                func mouse(_ type: NSEvent.EventType, _ point: NSPoint) -> NSEvent {
+                    NSEvent.mouseEvent(with: type, location: point, modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime,
+                                       windowNumber: self.window.windowNumber, context: nil, eventNumber: 1, clickCount: 1, pressure: 1)!
+                }
+                let knobPoint = bar.convert(NSPoint(x: bar.knobRect.midX, y: bar.knobRect.midY), to: nil)
+                let draggedPoint = bar.convert(NSPoint(x: min(bar.bounds.maxX - 1, bar.knobRect.midX + 140), y: bar.knobRect.midY), to: nil)
+                bar.mouseDown(with: mouse(.leftMouseDown, knobPoint))
+                bar.mouseDragged(with: mouse(.leftMouseDragged, draggedPoint))
+                bar.mouseUp(with: mouse(.leftMouseUp, draggedPoint))
+                check(clip.bounds.origin.x > 0 && bar.knobRect.minX > 0, "dragging the tab scrollbar scrolls the tabs")
+
+                if let first = self.tabs.first {
+                    self.selectTab(first.record.id)
+                    wait("first tab reveal", until: { clip.bounds.origin.x <= 1 }) {
+                        check(bar.knobRect.minX <= 1, "switching to the first tab updates the scrollbar")
+                        if let lastID = self.tabs.last?.record.id {
+                            self.selectTab(lastID)
+                            wait("last tab reveal", until: { clip.bounds.origin.x > 1 }) {
+                                let revealVisible = scroll.documentVisibleRect
+                                check(revealVisible.contains(last.convert(last.bounds, to: track)), "switching to the last tab scrolls it into view")
+                                self.tabBar.layoutSubtreeIfNeeded()
+                                capture(self.window, named: "workspace-tabs-overflow")
+                                next()
+                            }
+                        } else { finish() }
+                    }
+                } else { finish() }
+            }
+        }
+
         func run(_ index: Int) {
             guard index < stages.count else { finish(); return }
             let stage = stages[index]

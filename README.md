@@ -4,11 +4,13 @@
 
 A native macOS JSON and JSONL workbench built with Swift and AppKit. Read, inspect and edit structured data side by side, without uploading it anywhere. The application runs locally; its interface is currently in Simplified Chinese.
 
+![JSON Studio reads a synthetic multiline JSON example side by side](docs/images/reading-mode.png)
+
 ## Features
 
 - Live, synchronized source and formatted-result panes; lossless JSON/JSONL parsing preserves key order, duplicate keys, exact numeric spellings, and escapes.
 - Read-only reading mode displays decoded strings, including Unicode and multiline text, without altering the original JSON. Fold individual long strings or nested regions and copy their full contents.
-- Multiple workspaces/tabs, unsaved-change indicators, draft recovery, and local import history (up to 100 entries). The tab strip supports horizontal scrolling.
+- Multiple document tabs, unsaved-change indicators, draft recovery, and local import history (up to 100 entries). The tab strip scrolls horizontally when tabs overflow.
 - Native find and replace, formatting, minification, error navigation, undo/redo, light/dark/system appearance, adjustable font and wrapping.
 - Large-document rendering and cancellation-aware parsing; saves preserve original bytes and exports retain complete structured content.
 - No network services, cloud synchronization, telemetry, or external runtime dependencies. Recovery and history are stored locally in `~/Library/Application Support/JSON Studio/`.
@@ -19,10 +21,10 @@ Apple Silicon Mac, macOS 13 or later. Build from source with Xcode Command Line 
 
 ## Install
 
-Download the macOS archive and matching SHA-256 file from [Releases](https://github.com/yuchengpersonal/json-studio/releases). For version 1.7.5, verify the downloaded archive before extraction:
+Download the macOS archive and matching SHA-256 file from [Releases](https://github.com/yuchengpersonal/json-studio/releases). For version 1.7.6, verify the downloaded archive before extraction:
 
 ```sh
-shasum -a 256 -c JSON-Studio-1.7.5.zip.sha256
+shasum -a 256 -c JSON-Studio-1.7.6.zip.sha256
 ```
 
 Extract the archive and drag `JSON Studio.app` to Applications. Save your work and quit the previous version before replacing it. If macOS blocks an unnotarized application, the safer option is to build it locally from the reviewed source rather than disabling system security.
